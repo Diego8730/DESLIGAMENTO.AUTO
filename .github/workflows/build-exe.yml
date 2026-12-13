@@ -1,0 +1,36 @@
+name: Gerar executavel Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar o codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rodar os testes automatizados
+        run: python -m unittest test_desligamento_automatico -v
+
+      - name: Instalar o PyInstaller
+        run: pip install pyinstaller
+
+      - name: Gerar o executavel
+        run: pyinstaller --onefile --windowed --name desligamento-automatico desligamento_automatico.py
+
+      - name: Publicar o executavel para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: desligamento-automatico-windows
+          path: |
+            dist/desligamento-automatico.exe
+            config.json
